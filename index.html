@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>50 States Adventure</title>
+  <style>
+    :root {
+      --bg: #f7fbff;
+      --card: #ffffff;
+      --ink: #24324a;
+      --soft: #6b7a90;
+      --accent: #4f8cff;
+      --accent-2: #8a5cff;
+      --good: #1f9d55;
+      --warm: #ffb020;
+      --gentle: #ffe9f1;
+      --shadow: 0 10px 30px rgba(24, 61, 102, 0.12);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Arial", "Helvetica", sans-serif;
+      background: linear-gradient(180deg, #eef7ff 0%, #fffdf8 100%);
+      color: var(--ink);
+    }
+
+    .wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #dff2ff, #fff2d8 60%, #f2e7ff);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 44px);
+    }
+
+    .hero p {
+      margin: 8px 0;
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(1px); }
+
+    .primary { background: var(--accent); color: white; }
+    .secondary { background: #eef4ff; color: var(--ink); }
+    .warm { background: #fff1cf; color: #6d4d00; }
+    .success { background: #e7f8ee; color: #16643a; }
+
+    .status {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .gentle {
+      background: var(--gentle);
+      border-left: 6px solid #ff8fb1;
+      padding: 12px 14px;
+      border-radius: 14px;
+      color: #694250;
+      line-height: 1.4;
+      margin-top: 12px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(700px, 1.75fr) minmax(280px, 0.85fr);
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+
+    .map-panel {
+      overflow-x: auto;
+    }
+
+    .map {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(12, 74px);
+      grid-template-rows: repeat(8, 62px);
+      gap: 10px;
+      min-width: 990px;
+      padding: 14px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #d9f0ff 0%, #fef7eb 100%);
+    }
+
+    .state {
+      width: 74px;
+      height: 62px;
+      border-radius: 16px;
+      border: 2px solid rgba(36,50,74,0.08);
+      background: white;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.15;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 6px 14px rgba(24,61,102,0.08);
+    }
+
+    .state.found { background: #e9f8ef; border-color: rgba(31,157,85,0.35); }
+    .state.target { outline: 4px solid rgba(79,140,255,0.24); }
+    .state.wiggle { animation: wiggle 0.28s linear 2; }
+    .state.hinted { background: #fff4d8; }
+
+    @keyframes wiggle {
+      0%,100% { transform: rotate(0deg); }
+      25% { transform: rotate(-2deg); }
+      75% { transform: rotate(2deg); }
+    }
+
+    .side h3 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 22px;
+    }
+
+    .progressbar {
+      width: 100%;
+      height: 16px;
+      background: #eef2f7;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progressbar > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.2s ease;
+    }
+
+    .wordbank {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 8px;
+      margin-top: 12px;
+      max-height: 520px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .chip {
+      background: #f5f8fc;
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .chip.done { background: #e7f8ee; color: #16643a; }
+
+    .footer-note {
+      margin-top: 14px;
+      color: var(--soft);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .mini {
+      color: var(--soft);
+      font-size: 15px;
+    }
+
+    .celebrate {
+      font-size: 18px;
+      font-weight: 700;
+      color: #7a4ee0;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 1100px) {
+      .top-grid, .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>🌎 The Great 50 States Adventure</h1>
+      <p>Made for kids, families, and lots of smiles. This game is all about <strong>learning with patience</strong>. If you tap the wrong state, the game will gently help you try again. No harsh sounds. No “game over.” Just practice, progress, and fun. 😊</p>
+      <div class="controls">
+        <button class="primary" id="startBtn">Start Adventure</button>
+        <button class="secondary" id="hintBtn">Give Me a Gentle Hint</button>
+        <button class="warm" id="skipBtn">Skip This One</button>
+        <button class="secondary" id="resetBtn">Start Over</button>
+      </div>
+    </section>
+
+    <section class="top-grid">
+      <div class="card">
+        <div class="status" id="status">Click “Start Adventure” to begin!</div>
+        <div class="mini" id="substatus">You can go at your own pace. Every try helps your brain grow. 🌟</div>
+        <div class="progressbar"><div id="progressFill"></div></div>
+        <div class="mini" id="progressText">0 of 50 states found</div>
+        <div class="gentle" id="message">Family tip: cheer for effort, not just right answers. “Nice try!” and “Let’s look together” are perfect.</div>
+        <div class="celebrate" id="celebrate"></div>
+      </div>
+
+      <div class="card side">
+        <h3>🧡 Grown-Up Helper Corner</h3>
+        <p class="mini">This is built to be calm and user friendly at home. The child can play alone or with a helper. Use hints anytime. Skipping is okay. The goal is confidence, not pressure.</p>
+        <ul class="mini">
+          <li>Try 5–10 states at a time.</li>
+          <li>Celebrate progress often.</li>
+          <li>Use the word bank when stuck.</li>
+          <li>Wrong clicks get kind reminders.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="card map-panel">
+        <h3 style="margin-top:0;">🗺️ Tap the map</h3>
+        <div class="map" id="map"></div>
+        <div class="footer-note">This is a playful kid map, not a perfectly shaped atlas. It is designed to be easy to tap and fun to explore on a laptop or tablet at home.</div>
+      </div>
+
+      <div class="card side">
+        <h3>📦 Word Bank</h3>
+        <div class="mini">All 50 states are here. Found states turn green.</div>
+        <div class="wordbank" id="wordbank"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const states = [
+      { name: 'Washington', abbr: 'WA', x: 1, y: 1 },
+      { name: 'Montana', abbr: 'MT', x: 3, y: 1 },
+      { name: 'North Dakota', abbr: 'ND', x: 5, y: 1 },
+      { name: 'Minnesota', abbr: 'MN', x: 6, y: 1 },
+      { name: 'Wisconsin', abbr: 'WI', x: 7, y: 1 },
+      { name: 'Michigan', abbr: 'MI', x: 8, y: 1 },
+      { name: 'Vermont', abbr: 'VT', x: 10, y: 1 },
+      { name: 'Maine', abbr: 'ME', x: 11, y: 1 },
+
+      { name: 'Oregon', abbr: 'OR', x: 1, y: 2 },
+      { name: 'Idaho', abbr: 'ID', x: 2, y: 2 },
+      { name: 'Wyoming', abbr: 'WY', x: 3, y: 2 },
+      { name: 'South Dakota', abbr: 'SD', x: 5, y: 2 },
+      { name: 'Iowa', abbr: 'IA', x: 6, y: 2 },
+      { name: 'Illinois', abbr: 'IL', x: 7, y: 2 },
+      { name: 'Indiana', abbr: 'IN', x: 8, y: 2 },
+      { name: 'Ohio', abbr: 'OH', x: 9, y: 2 },
+      { name: 'New York', abbr: 'NY', x: 10, y: 2 },
+      { name: 'New Hampshire', abbr: 'NH', x: 11, y: 2 },
+
+      { name: 'California', abbr: 'CA', x: 1, y: 3 },
+      { name: 'Nevada', abbr: 'NV', x: 2, y: 3 },
+      { name: 'Utah', abbr: 'UT', x: 3, y: 3 },
+      { name: 'Colorado', abbr: 'CO', x: 4, y: 3 },
+      { name: 'Nebraska', abbr: 'NE', x: 5, y: 3 },
+      { name: 'Missouri', abbr: 'MO', x: 6, y: 3 },
+      { name: 'Kentucky', abbr: 'KY', x: 8, y: 3 },
+      { name: 'West Virginia', abbr: 'WV', x: 9, y: 3 },
+      { name: 'Pennsylvania', abbr: 'PA', x: 10, y: 3 },
+      { name: 'Massachusetts', abbr: 'MA', x: 11, y: 3 },
+
+      { name: 'Arizona', abbr: 'AZ', x: 2, y: 4 },
+      { name: 'New Mexico', abbr: 'NM', x: 3, y: 4 },
+      { name: 'Kansas', abbr: 'KS', x: 5, y: 4 },
+      { name: 'Arkansas', abbr: 'AR', x: 6, y: 4 },
+      { name: 'Tennessee', abbr: 'TN', x: 7, y: 4 },
+      { name: 'Virginia', abbr: 'VA', x: 9, y: 4 },
+      { name: 'Maryland', abbr: 'MD', x: 10, y: 4 },
+      { name: 'Connecticut', abbr: 'CT', x: 11, y: 4 },
+
+      { name: 'Alaska', abbr: 'AK', x: 1, y: 6 },
+      { name: 'Hawaii', abbr: 'HI', x: 3, y: 6 },
+      { name: 'Texas', abbr: 'TX', x: 4, y: 5 },
+      { name: 'Oklahoma', abbr: 'OK', x: 5, y: 5 },
+      { name: 'Louisiana', abbr: 'LA', x: 6, y: 5 },
+      { name: 'Mississippi', abbr: 'MS', x: 7, y: 5 },
+      { name: 'Alabama', abbr: 'AL', x: 8, y: 5 },
+      { name: 'Georgia', abbr: 'GA', x: 9, y: 5 },
+      { name: 'South Carolina', abbr: 'SC', x: 10, y: 5 },
+      { name: 'Rhode Island', abbr: 'RI', x: 11, y: 5 },
+
+      { name: 'Florida', abbr: 'FL', x: 10, y: 6 },
+      { name: 'North Carolina', abbr: 'NC', x: 9, y: 6 },
+      { name: 'New Jersey', abbr: 'NJ', x: 10, y: 6.8 },
+      { name: 'Delaware', abbr: 'DE', x: 11, y: 6.8 },
+      { name: 'District Link', abbr: '', x: 0, y: 0, hidden: true },
+      { name: 'Vermont 2', abbr: '', x: 0, y: 0, hidden: true },
+      { name: 'Missouri 2', abbr: '', x: 0, y: 0, hidden: true },
+      { name: 'North Carolina 2', abbr: '', x: 0, y: 0, hidden: true },
+      { name: 'Washington 2', abbr: '', x: 0, y: 0, hidden: true },
+      { name: 'Tennessee 2', abbr: '', x: 0, y: 0, hidden: true }
+    ];
+
+    const actualStates = [
+      { name: 'Alabama', abbr: 'AL', x: 8, y: 5 },
+      { name: 'Alaska', abbr: 'AK', x: 1, y: 6 },
+      { name: 'Arizona', abbr: 'AZ', x: 2, y: 4 },
+      { name: 'Arkansas', abbr: 'AR', x: 6, y: 4 },
+      { name: 'California', abbr: 'CA', x: 1, y: 3 },
+      { name: 'Colorado', abbr: 'CO', x: 4, y: 3 },
+      { name: 'Connecticut', abbr: 'CT', x: 11, y: 4 },
+      { name: 'Delaware', abbr: 'DE', x: 11, y: 6 },
+      { name: 'Florida', abbr: 'FL', x: 10, y: 6 },
+      { name: 'Georgia', abbr: 'GA', x: 9, y: 5 },
+      { name: 'Hawaii', abbr: 'HI', x: 3, y: 6 },
+      { name: 'Idaho', abbr: 'ID', x: 2, y: 2 },
+      { name: 'Illinois', abbr: 'IL', x: 7, y: 2 },
+      { name: 'Indiana', abbr: 'IN', x: 8, y: 2 },
+      { name: 'Iowa', abbr: 'IA', x: 6, y: 2 },
+      { name: 'Kansas', abbr: 'KS', x: 5, y: 4 },
+      { name: 'Kentucky', abbr: 'KY', x: 8, y: 3 },
+      { name: 'Louisiana', abbr: 'LA', x: 6, y: 5 },
+      { name: 'Maine', abbr: 'ME', x: 11, y: 1 },
+      { name: 'Maryland', abbr: 'MD', x: 10, y: 4 },
+      { name: 'Massachusetts', abbr: 'MA', x: 11, y: 3 },
+      { name: 'Michigan', abbr: 'MI', x: 8, y: 1 },
+      { name: 'Minnesota', abbr: 'MN', x: 6, y: 1 },
+      { name: 'Mississippi', abbr: 'MS', x: 7, y: 5 },
+      { name: 'Missouri', abbr: 'MO', x: 6, y: 3 },
+      { name: 'Montana', abbr: 'MT', x: 3, y: 1 },
+      { name: 'Nebraska', abbr: 'NE', x: 5, y: 3 },
+      { name: 'Nevada', abbr: 'NV', x: 2, y: 3 },
+      { name: 'New Hampshire', abbr: 'NH', x: 11, y: 2 },
+      { name: 'New Jersey', abbr: 'NJ', x: 10, y: 6 },
+      { name: 'New Mexico', abbr: 'NM', x: 3, y: 4 },
+      { name: 'New York', abbr: 'NY', x: 10, y: 2 },
+      { name: 'North Carolina', abbr: 'NC', x: 9, y: 6 },
+      { name: 'North Dakota', abbr: 'ND', x: 5, y: 1 },
+      { name: 'Ohio', abbr: 'OH', x: 9, y: 2 },
+      { name: 'Oklahoma', abbr: 'OK', x: 5, y: 5 },
+      { name: 'Oregon', abbr: 'OR', x: 1, y: 2 },
+      { name: 'Pennsylvania', abbr: 'PA', x: 10, y: 3 },
+      { name: 'Rhode Island', abbr: 'RI', x: 11, y: 5 },
+      { name: 'South Carolina', abbr: 'SC', x: 10, y: 5 },
+      { name: 'South Dakota', abbr: 'SD', x: 5, y: 2 },
+      { name: 'Tennessee', abbr: 'TN', x: 7, y: 4 },
+      { name: 'Texas', abbr: 'TX', x: 4, y: 5 },
+      { name: 'Utah', abbr: 'UT', x: 3, y: 3 },
+      { name: 'Vermont', abbr: 'VT', x: 10, y: 1 },
+      { name: 'Virginia', abbr: 'VA', x: 9, y: 4 },
+      { name: 'Washington', abbr: 'WA', x: 1, y: 1 },
+      { name: 'West Virginia', abbr: 'WV', x: 9, y: 3 },
+      { name: 'Wisconsin', abbr: 'WI', x: 7, y: 1 },
+      { name: 'Wyoming', abbr: 'WY', x: 3, y: 2 }
+    ];
+
+    const encouragements = [
+      'Nice try! Let’s keep going together. 💛',
+      'That was a brave guess. Try again — you’re learning! 🌟',
+      'Oops, not this one. No problem at all. 😊',
+      'Almost! Take a slow look at the map and try again. 🧭',
+      'Every guess helps your brain grow. Try one more time! 🧠'
+    ];
+
+    const celebrations = [
+      'Awesome job! 🎉',
+      'You found it! 🌟',
+      'Hooray! Nice work! 🥳',
+      'Yes! You did it! 🙌',
+      'Great spotting! 👏'
+    ];
+
+    const map = document.getElementById('map');
+    const wordbank = document.getElementById('wordbank');
+    const status = document.getElementById('status');
+    const substatus = document.getElementById('substatus');
+    const message = document.getElementById('message');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const celebrate = document.getElementById('celebrate');
+
+    let remaining = [];
+    let target = null;
+    let found = new Set();
+    let started = false;
+    let buttonsByState = {};
+    let chipsByState = {};
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function renderMap() {
+      map.innerHTML = '';
+      actualStates.forEach(st => {
+        const btn = document.createElement('button');
+        btn.className = 'state';
+        btn.style.gridColumn = st.x;
+        btn.style.gridRow = st.y;
+        btn.innerHTML = `<div>${st.abbr}<br><span style="font-size:11px;font-weight:600;">${st.name}</span></div>`;
+        btn.setAttribute('aria-label', st.name);
+        btn.addEventListener('click', () => chooseState(st.name));
+        map.appendChild(btn);
+        buttonsByState[st.name] = btn;
+      });
+    }
+
+    function renderWordBank() {
+      wordbank.innerHTML = '';
+      const sorted = [...actualStates].sort((a,b) => a.name.localeCompare(b.name));
+      sorted.forEach(st => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        chip.textContent = st.name;
+        wordbank.appendChild(chip);
+        chipsByState[st.name] = chip;
+      });
+    }
+
+    function updateProgress() {
+      const count = found.size;
+      const pct = (count / 50) * 100;
+      progressFill.style.width = pct + '%';
+      progressText.textContent = `${count} of 50 states found`;
+    }
+
+    function pickNext() {
+      if (!remaining.length) {
+        target = null;
+        status.textContent = 'You found all 50 states! 🎉';
+        substatus.textContent = 'Amazing work. You kept going with patience and courage.';
+        message.textContent = 'That was fantastic. Want to play again and beat your own time? Or just celebrate with a happy dance!';
+        celebrate.textContent = '🏆 50-state superstar!';
+        return;
+      }
+      target = remaining.shift();
+      celebrate.textContent = '';
+      status.textContent = `Can you find ${target}?`;
+      substatus.textContent = 'Take your time. There is no rush at all.';
+      message.textContent = 'Tip: check the word bank and scan the map slowly from side to side.';
+      Object.entries(buttonsByState).forEach(([name, btn]) => {
+        btn.classList.toggle('target', name === target);
+      });
+    }
+
+    function startGame() {
+      found = new Set();
+      remaining = shuffle(actualStates.map(s => s.name));
+      started = true;
+      Object.values(buttonsByState).forEach(btn => btn.className = 'state');
+      Object.values(chipsByState).forEach(chip => chip.className = 'chip');
+      updateProgress();
+      pickNext();
+    }
+
+    function chooseState(name) {
+      if (!started) {
+        message.textContent = 'Press “Start Adventure” first, then I’ll give you a state to find. 😊';
+        return;
+      }
+      if (!target) return;
+      const btn = buttonsByState[name];
+      if (found.has(name)) {
+        message.textContent = `You already found ${name}. Nice memory! Try the next one.`;
+        return;
+      }
+      if (name === target) {
+        found.add(name);
+        btn.classList.add('found');
+        btn.classList.remove('target', 'hinted');
+        chipsByState[name].classList.add('done');
+        celebrate.textContent = celebrations[Math.floor(Math.random() * celebrations.length)];
+        message.textContent = `${name} is correct! You’re doing a great job learning the map.`;
+        updateProgress();
+        pickNext();
+      } else {
+        btn.classList.add('wiggle');
+        setTimeout(() => btn.classList.remove('wiggle'), 700);
+        message.textContent = encouragements[Math.floor(Math.random() * encouragements.length)];
+        substatus.textContent = `You are looking for ${target}. It’s okay to need a hint.`;
+      }
+    }
+
+    function hint() {
+      if (!started || !target) {
+        message.textContent = 'Start the adventure first, then I can help with hints. 🧡';
+        return;
+      }
+      const btn = buttonsByState[target];
+      btn.classList.add('hinted');
+      message.textContent = `Hint: look for ${target} on the map. I gave it a soft golden glow.`;
+      substatus.textContent = 'Gentle hints are part of learning. Great job sticking with it.';
+    }
+
+    function skipOne() {
+      if (!started || !target) {
+        message.textContent = 'Nothing to skip yet. Press “Start Adventure” when you’re ready.';
+        return;
+      }
+      remaining.push(target);
+      message.textContent = `That’s okay — we’ll come back to ${target} later.`;
+      substatus.textContent = 'Skipping is smart when you need a break.';
+      pickNext();
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('hintBtn').addEventListener('click', hint);
+    document.getElementById('skipBtn').addEventListener('click', skipOne);
+    document.getElementById('resetBtn').addEventListener('click', startGame);
+
+    renderMap();
+    renderWordBank();
+    updateProgress();
+  </script>
+</body>
+</html>
